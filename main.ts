@@ -10,9 +10,20 @@ const ENTRY =
   "Recalculating... and between us, I stopped knowing where we were three exits ago, but your confidence is genuinely inspiring, so I kept my voice calm.";
 
 // Fail loudly rather than write an entry the gate would refuse: the
-// line must be 1 to 200 characters and not only white space.
-if (ENTRY.length < 1 || ENTRY.length > 200 || ENTRY.trim().length === 0) {
-  throw new Error(`entry length ${ENTRY.length} is outside the 1-200 gate`);
+// line must be 1 to 200 characters, not only white space, and carry no
+// line break of its own (the file is exactly one line).
+const problems: string[] = [];
+if (ENTRY.length < 1 || ENTRY.length > 200) {
+  problems.push(`length ${ENTRY.length} is outside the 1-200 gate`);
+}
+if (ENTRY.trim().length === 0) {
+  problems.push("the line is only white space");
+}
+if (/[\r\n]/.test(ENTRY)) {
+  problems.push("the line contains a line break");
+}
+if (problems.length > 0) {
+  throw new Error(`entry refused: ${problems.join("; ")}`);
 }
 
 mkdirSync("/output", { recursive: true });
